@@ -1,0 +1,29 @@
+Q13 - UDP File Transfer
+
+WINDOWS
+Compile: g++ transfer.cpp -o transfer.exe -lws2_32
+Run in both terminals: .\transfer.exe
+
+WSL / LINUX
+Compile: g++ transfer_linux.cpp -o transfer
+Run in both terminals: ./transfer
+
+Terminal 1: Select 1 (Receiver).
+Terminal 2: Select 2 (Sender).
+Receiver IP: 127.0.0.1
+Enter filename: script.py / sample.txt / audio.mp3 / video.mp4
+Repeat for each file. Output: received_<filename>
+
+WIRESHARK (Windows)
+Select Adapter for loopback traffic capture.
+Start capture before transferring the file.
+Display filter: udp.port == 8080
+Transfer one file per capture to isolate its packets.
+Specific transfer: Right-click packet > Follow > UDP Stream.
+
+VIVA
+UDP is connectionless; sendto() sends and recvfrom() receives.
+File metadata and binary chunks are sent in UDP datagrams.
+Sequence numbers, ACKs and retransmission are implemented by the program, not UDP.
+UDP header: source port, destination port, length, checksum.
+No TCP three-way handshake.

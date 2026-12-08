@@ -1,0 +1,14 @@
+Q5 - One Bit ARQ (UDP Stop-and-Wait)
+Windows:
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+Terminal 1: .\server.exe
+Terminal 2: .\client.exe
+Linux/WSL:
+g++ server.cpp -o server
+g++ client.cpp -o client
+Terminal 1: ./server
+Terminal 2: ./client
+Enter 4 frames. ACK 1 is intentionally skipped once; observe timeout, retransmission, duplicate discard and ACK. Stop server with Ctrl+C.
+Wireshark (Windows): Loopback adapter; udp.port == 8080
+WSL: capture on Linux lo interface.

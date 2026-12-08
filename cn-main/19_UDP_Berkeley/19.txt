@@ -1,0 +1,18 @@
+Q19 - UDP Multithreaded Chat
+
+WINDOWS (chat.cpp)
+Compile: g++ chat.cpp -o chat.exe -lws2_32 -pthread
+Run in both terminals: .\chat.exe
+
+WSL/LINUX (chat_linux.cpp)
+Open WSL: wsl
+Compile: g++ chat_linux.cpp -o chat_linux -pthread
+Run in both WSL terminals: ./chat_linux
+
+Terminal 1: Own port 8080, receiver port 8081
+Terminal 2: Own port 8081, receiver port 8080
+Type messages and press Enter. Stop with Ctrl+C.
+
+Wireshark filter: udp.port == 8080 || udp.port == 8081
+Windows: Capture on Npcap loopback interface.
+WSL: Capture on Linux lo interface.

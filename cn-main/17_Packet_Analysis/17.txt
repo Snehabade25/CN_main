@@ -1,0 +1,20 @@
+Q17 - Ethernet, IPv4, TCP and UDP packet analysis
+
+WIRESHARK
+Capture on Ethernet (Wi-Fi with Ethernet II headers also works for practice).
+Filter: eth and ip and (tcp or udp)
+Stop capture > File > Export Specified Packets > Displayed.
+Save as classic pcap (not pcapng): capture.pcap
+Place it in the same folder as the code.
+
+WINDOWS (PowerShell)
+g++ analysis.cpp -o analysis.exe
+.\analysis.exe
+
+WSL / LINUX
+wsl
+g++ analysis_linux.cpp -o analysis
+./analysis
+
+Same portable C++ code on both platforms. No external library required.
+Optional filename argument: ./analysis capture.pcap

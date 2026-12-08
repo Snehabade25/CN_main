@@ -1,0 +1,24 @@
+Q14 - Wireshark Packet Format Analysis
+
+1. Open Wireshark and start Wi-Fi/Ethernet capture.
+2. Run in PowerShell:
+   nslookup google.com 8.8.8.8
+   curl.exe -4 --http1.1 https://google.com
+3. DNS/UDP display filter:
+   dns.qry.name == "google.com"
+4. TCP display filter:
+   tcp.port == 443
+5. Combined filter (replace the example IP with the actual HTTPS peer IP):
+   dns.qry.name == "google.com" or (tcp.port == 443 and ip.addr == 142.250.134.100)
+6. Select a DNS packet and expand Ethernet II, IPv4 and UDP.
+7. Select a TCP packet and expand Transmission Control Protocol.
+
+VIVA:
+Ethernet: Source/Destination MAC, EtherType (14-byte basic header).
+IPv4: Source/Destination IP, TTL, Protocol (20-byte minimum header).
+TCP: Ports, Seq, ACK, Flags; reliable, connection-oriented (20-byte minimum header).
+UDP: Ports, Length, Checksum; connectionless (8-byte header).
+DNS: Port 53; A = IPv4 address, AAAA = IPv6 address.
+nslookup resolves a domain name; it does not open the website.
+HTTPS over HTTP/1.1 uses TCP port 443.
+Use Ethernet for wired demonstration and Wi-Fi for wireless demonstration.

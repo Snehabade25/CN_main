@@ -1,0 +1,84 @@
+Q15 - SUBNETTING USING CISCO PACKET TRACER (GUI ONLY)
+
+1. ADD DEVICES
+Router: 2911 (Router0)
+Switches: 2960-24TT (Switch0, Switch1)
+PCs: PC-PT (PC0, PC1, PC2, PC3)
+
+2. CONNECT DEVICES
+Use Copper Straight-Through cables for all connections.
+Router0 G0/0 -> Switch0 Fa0/1
+Router0 G0/1 -> Switch1 Fa0/1
+Switch0 Fa0/2 -> PC0 Fa0
+Switch0 Fa0/3 -> PC1 Fa0
+Switch1 Fa0/2 -> PC2 Fa0
+Switch1 Fa0/3 -> PC3 Fa0
+If already connected, hover over cables to verify router ports.
+Switch port numbers may differ without affecting the experiment.
+
+3. SUBNETTING CALCULATION
+Original network: 192.168.1.0/24
+Borrow 2 host bits: /24 + 2 = /26
+New subnet mask: 255.255.255.192
+Number of subnets: 2^2 = 4
+Usable hosts per subnet: 2^6 - 2 = 62
+Block size: 256 - 192 = 64
+
+Network             Usable host range                 Broadcast
+192.168.1.0/26      192.168.1.1 - 192.168.1.62       192.168.1.63
+192.168.1.64/26     192.168.1.65 - 192.168.1.126     192.168.1.127
+192.168.1.128/26    192.168.1.129 - 192.168.1.190    192.168.1.191
+192.168.1.192/26    192.168.1.193 - 192.168.1.254    192.168.1.255
+
+Implement the first two subnets in this topology.
+
+4. CONFIGURE ROUTER (GUI)
+Click Router0 -> Config -> INTERFACE -> GigabitEthernet0/0.
+Port Status: On
+IPv4 Address: 192.168.1.1
+Subnet Mask: 255.255.255.192
+
+Select GigabitEthernet0/1.
+Port Status: On
+IPv4 Address: 192.168.1.65
+Subnet Mask: 255.255.255.192
+
+No RIP, OSPF or static routes are required because both networks
+are directly connected. No switch configuration is required.
+
+5. CONFIGURE PCs (GUI)
+Click each PC -> Desktop -> IP Configuration -> Static.
+Enter the following values:
+
+PC     IPv4 address       Subnet mask         Default gateway
+PC0    192.168.1.2        255.255.255.192     192.168.1.1
+PC1    192.168.1.3        255.255.255.192     192.168.1.1
+PC2    192.168.1.66       255.255.255.192     192.168.1.65
+PC3    192.168.1.67       255.255.255.192     192.168.1.65
+
+6. TEST CONNECTIVITY (GUI)
+Select Realtime mode. Ensure all used links become green.
+Click Add Simple PDU (closed envelope icon).
+Click the source PC, then the destination PC.
+Check Last Status in the PDU list: Successful.
+
+PC0 -> PC1 : Same subnet; successful.
+PC2 -> PC3 : Same subnet; successful.
+PC0 -> PC2 : Different subnets; successful via Router0.
+PC1 -> PC3 : Different subnets; successful via Router0.
+If first attempt fails due to ARP, repeat the test.
+
+7. VERIFY SUBNETTING VISUALLY
+Select Simulation mode (bottom-right).
+Open Edit Filters and select ICMP and ARP (unselect other protocols).
+Use Add Simple PDU to create a PC0 -> PC1 test.
+Click Capture/Forward repeatedly to observe the packet path:
+PC0 -> Switch0 -> PC1 (no router needed).
+Repeat with PC0 -> PC2:
+PC0 -> Switch0 -> Router0 -> Switch1 -> PC2.
+The reply follows the reverse path.
+This demonstrates communication within and between subnets.
+
+8. SAVE
+Return to Realtime mode.
+File -> Save As -> 15_Subnetting.pkt.

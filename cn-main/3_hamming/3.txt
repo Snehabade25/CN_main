@@ -1,0 +1,13 @@
+Q3 - Hamming Code (TCP)
+Windows:
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+Terminal 1: .\server.exe
+Terminal 2: .\client.exe
+Linux/WSL:
+g++ server.cpp -o server
+g++ client.cpp -o client
+Terminal 1: ./server
+Terminal 2: ./client
+Input: 01000001, error position: 5
+Wireshark (Windows loopback): tcp.port == 8080

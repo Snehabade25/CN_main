@@ -1,0 +1,19 @@
+Q12 - TCP Audio / Video File Transfer
+
+WINDOWS
+g++ transfer.cpp -o transfer.exe -lws2_32
+Run in both terminals: .\transfer.exe
+
+WSL / LINUX
+g++ transfer_linux.cpp -o transfer
+Run in both terminals: ./transfer
+
+Terminal 1: Select 1 (Receiver).
+Terminal 2: Select 2 (Sender), enter 127.0.0.1 and filename (audio.mp3 or video.mp4).
+Received file: received_<filename>. Restart both programs for the next file.
+
+WIRESHARK (Windows)
+Adapter for loopback traffic capture; start before connecting.
+Display filter: tcp.port == 8080
+Show SYN, SYN-ACK, ACK, data and acknowledgements.
+WSL: capture on Linux lo interface, not Windows loopback.

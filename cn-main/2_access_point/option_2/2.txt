@@ -1,0 +1,105 @@
+Q2 - ALL-IN-ONE NETWORK (CISCO PACKET TRACER)
+================================================
+1. ADD DEVICES
+1 Router 2911 (Router0), 1 Switch 2960-24TT (Switch0),
+1 Hub-PT (Hub0), 1 AccessPoint-PT (Access Point0),
+3 PC-PT (PC0, PC1, PC2), 1 Laptop-PT (Laptop0).
+
+2. CONNECTIONS
+PC0 Fa0 -- Hub0 Port0: copper straight-through
+PC1 Fa0 -- Hub0 Port1: copper straight-through
+Hub0 Port2 -- Switch0 Fa0/1: copper cross-over
+Access Point0 Port0 -- Switch0 Fa0/2: copper straight-through
+Switch0 Fa0/3 -- Router0 G0/0: copper straight-through
+Router0 G0/1 -- PC2 Fa0: copper cross-over
+Laptop0 -- Access Point0: wireless (no cable)
+Use automatic cable selection if needed. Verify actual port names by hovering over links.
+
+3. ROUTER CONFIGURATION (GUI)
+Router0 > Config > GigabitEthernet0/0:
+Port Status On; IP 192.168.1.1; Mask 255.255.255.0
+GigabitEthernet0/1:
+Port Status On; IP 192.168.2.1; Mask 255.255.255.0
+No static or dynamic routing needed: both networks are directly connected.
+
+4. PC IP CONFIGURATION
+Each PC > Desktop > IP Configuration > Static.
+Device    IP address       Subnet mask       Default gateway
+PC0       192.168.1.2      255.255.255.0      192.168.1.1
+PC1       192.168.1.3      255.255.255.0      192.168.1.1
+Laptop0   192.168.1.4      255.255.255.0      192.168.1.1
+PC2       192.168.2.2      255.255.255.0      192.168.2.1
+
+5. WIRELESS SETUP
+Access Point0 > Config > wireless interface (usually Port 1).
+Enable port, set SSID CN_LAB, use open authentication for this isolated lab.
+Laptop0 > Physical: if wireless interface is absent, power off, remove Ethernet module,
+insert compatible wireless module (e.g. WPC300N), power on.
+Laptop0 > Desktop > PC Wireless > Connect > select CN_LAB > Connect.
+Alternatively set SSID CN_LAB in Config > Wireless0.
+Laptop0 > Desktop > IP Configuration: set static IP, mask and gateway as above.
+A dotted wireless link should appear. AP does not need DHCP for static addressing.
+
+6. SWITCH CONFIGURATION AND VLAN PORT ASSIGNMENT
+Switch0 > Config > VLAN Database: create VLAN 10 named LAB and VLAN 20 named TEST.
+Config > FastEthernet0/1, 0/2, 0/3: set Port Status On, mode Access, VLAN 10.
+All three ports must be in VLAN 10 for normal connectivity.
+If GUI does not expose VLAN controls, use optional switch CLI:
+ enable
+ configure terminal
+ vlan 10
+ name LAB
+ exit
+ vlan 20
+ name TEST
+ exit
+ interface range fa0/1 - 3
+ switchport mode access
+ switchport access vlan 10
+ end
+ show vlan brief
+
+7. NORMAL TESTING
+PC0 > Desktop > Command Prompt:
+ ping 192.168.1.3
+ ping 192.168.1.4
+ ping 192.168.2.2
+Laptop0 > Command Prompt: ping 192.168.2.2
+PC2 > Command Prompt: ping 192.168.1.2
+Expected: all successful after initialization; repeat if initial ARP causes timeout.
+GUI alternative: Add Simple PDU, click source then destination.
+
+8. VLAN ISOLATION TEST
+Switch0 > Config > FastEthernet0/2: change access VLAN from 10 to 20.
+PC0 ping 192.168.1.3: success (both on same hub).
+PC0 ping 192.168.1.4: failure (AP is now in VLAN 20, separate broadcast domain).
+PC0 ping 192.168.2.2: success (router uplink remains in VLAN 10).
+Restore Fa0/2 to VLAN 10; ping laptop again: success.
+Optional CLI verification: show vlan brief.
+The hub's two PCs cannot be assigned separate VLANs individually through their shared uplink.
+
+9. SIMULATION MODE (OPTIONAL VISUAL TEST)
+Select Simulation > Edit Filters > ARP and ICMP only.
+Add Simple PDU PC0 to PC1: hub repeats frames on other ports.
+Add Simple PDU PC0 to Laptop0: traffic passes hub, switch and AP.
+Add Simple PDU PC0 to PC2: traffic passes hub, switch and router.
+Use Capture/Forward to observe. Switch learns MAC addresses; known unicast goes to destination port.
+
+10. NETWORKING COMMANDS (WINDOWS TERMINAL, SEPARATE FROM PACKET TRACER)
+ipconfig /all                  - interface IP and MAC details
+ping 127.0.0.1                 - test local TCP/IP
+tracert example.com            - trace route
+pathping example.com           - route and packet loss statistics
+arp -a                         - ARP cache
+netstat -ano                   - connections and listening ports
+nbtstat -n                     - local NetBIOS names
+nslookup example.com           - DNS lookup
+route print                    - routing table
+nmap -sn 127.0.0.1             - host discovery (install Nmap first)
+Linux equivalent for IP info: ip addr or ifconfig (if installed).
+External commands require Internet/DNS access; NetBIOS output depends on settings.
+Use only authorized hosts for network scanning. Packet Tracer may not support every command.
+
+11. SAVE
+Restore all three switch access ports to VLAN 10, verify connectivity, save as 2_All_in_One.pkt.
+This combined topology covers hub, switch, wireless, router configuration and VLAN port assignment.

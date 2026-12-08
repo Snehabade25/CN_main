@@ -1,0 +1,120 @@
+Q8 - DYNAMIC ROUTING DEPLOYMENT VIA SINGLE-AREA OSPFv2
+Cisco Packet Tracer | Complete setup, commands and testing
+
+1. ADD DEVICES
+Open Packet Tracer > File > New.
+Add 3 routers (2911), 2 switches (2960), 2 PCs (PC-PT).
+Arrange routers in a triangle, with Router1 at the top, Router0 on
+left and Router2 on right. Place Switch0 and PC0 below Router0,
+and Switch1 and PC1 below Router2.
+
+2. CONNECT DEVICES
+Use Copper Cross-Over for router-to-router links.
+Router0 G0/1 <--> Router1 G0/0
+Router1 G0/1 <--> Router2 G0/0
+Router0 G0/2 <--> Router2 G0/2
+Use Copper Straight-Through for the following links:
+Router0 G0/0 <--> Switch0 Fa0/2
+Router2 G0/1 <--> Switch1 Fa0/1
+PC0 FastEthernet0 <--> Switch0 Fa0/1
+PC1 FastEthernet0 <--> Switch1 Fa0/2
+Switch ports may differ if free ports are used. Router ports must
+match the commands below. Hover over cables to confirm.
+No switch configuration is required for this topology.
+
+3. PC IP CONFIGURATION
+Click each PC > Desktop > IP Configuration > Static.
+PC0: IP 192.168.1.2, mask 255.255.255.0, gateway 192.168.1.1
+PC1: IP 192.168.2.2, mask 255.255.255.0, gateway 192.168.2.1
+Leave DNS blank.
+
+4. ROUTER CONFIGURATION (CLI ONLY)
+Click each router > CLI. If initial configuration dialog appears,
+enter no, then press Enter to obtain the Router> prompt.
+Paste the appropriate block below. If already at Router#, omit enable.
+
+ROUTER0:
+enable
+configure terminal
+hostname R0
+interface g0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+interface g0/1
+ip address 10.0.0.1 255.255.255.0
+no shutdown
+exit
+interface g0/2
+ip address 30.0.0.1 255.255.255.0
+no shutdown
+exit
+router ospf 1
+network 192.168.1.0 0.0.0.255 area 0
+network 10.0.0.0 0.0.0.255 area 0
+network 30.0.0.0 0.0.0.255 area 0
+end
+
+ROUTER1:
+enable
+configure terminal
+hostname R1
+interface g0/0
+ip address 10.0.0.2 255.255.255.0
+no shutdown
+exit
+interface g0/1
+ip address 20.0.0.1 255.255.255.0
+no shutdown
+exit
+router ospf 1
+network 10.0.0.0 0.0.0.255 area 0
+network 20.0.0.0 0.0.0.255 area 0
+end
+
+ROUTER2:
+enable
+configure terminal
+hostname R2
+interface g0/0
+ip address 20.0.0.2 255.255.255.0
+no shutdown
+exit
+interface g0/1
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+interface g0/2
+ip address 30.0.0.2 255.255.255.0
+no shutdown
+exit
+router ospf 1
+network 20.0.0.0 0.0.0.255 area 0
+network 192.168.2.0 0.0.0.255 area 0
+network 30.0.0.0 0.0.0.255 area 0
+end
+
+5. VERIFY INTERFACES AND OSPF
+Use Realtime mode. Allow links and OSPF neighbors to converge.
+On each router at the privileged CLI prompt (#):
+show ip interface brief
+show ip ospf neighbor
+show ip route
+show ip protocols
+Expected: used interfaces up/up; each router has two OSPF neighbors
+with FULL adjacency. Unused ports may remain administratively down.
+On R0, the remote LAN route should normally be:
+O 192.168.2.0/24 [110/2] via 30.0.0.2
+O = OSPF, 110 = administrative distance, 2 = total OSPF cost.
+Costs assume default GigabitEthernet interface costs of 1.
+
+6. TEST CONNECTIVITY AND SHORTEST PATH
+PC0 > Desktop > Command Prompt:
+ping 192.168.1.1
+ping 192.168.2.2
+tracert 192.168.2.2
+Expected: successful replies, 0% loss after convergence/ARP.
+Expected path: PC0 -> R0 -> R2 -> PC1.
+Typical traceroute: 192.168.1.1, 30.0.0.2, 192.168.2.2.
+PC1 can also test the reverse direction:
+ping 192.168.1.2

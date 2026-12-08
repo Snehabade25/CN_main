@@ -1,0 +1,167 @@
+Q2 - SMALL NETWORKS, NETWORK COMMANDS, ROUTER AND SWITCH CONFIGURATION
+Cisco Packet Tracer | GUI-first practical guide
+
+Use five separate Packet Tracer projects. Port numbers and IP addresses below
+are a proposed reproducible configuration based on the screenshots, not a
+reading of the existing .pkt settings. Save each project outside the ZIP.
+
+2A.1 - HUB NETWORK (hub_network_exp2.pkt)
+1. File > New. Add one Hub-PT and four PC-PT devices (PC0 to PC3).
+2. Select Connections > Copper Straight-Through. Connect each PC FastEthernet0
+   to a different hub Ethernet port (Port 0, 1, 2, 3, or available equivalents).
+3. Each PC > Desktop > IP Configuration > Static. Set:
+   PC0: 192.168.1.2
+   PC1: 192.168.1.3
+   PC2: 192.168.1.4
+   PC3: 192.168.1.5
+   Subnet mask for all: 255.255.255.0. Gateway and DNS: leave blank.
+4. Hub needs no IP configuration. Wait until links turn green.
+5. PC0 > Desktop > Command Prompt: ping 192.168.1.4
+   Expected: replies. Alternatively Add Simple PDU > PC0 > PC2.
+6. Simulation > Edit Filters > ARP and ICMP > Capture/Forward.
+   Observe that the hub repeats incoming signals to other ports.
+7. Return to Realtime and save as hub_network_exp2.pkt.
+
+2A.2 - SWITCH NETWORK (switch_network_exp2.pkt)
+1. New project. Add one 2960-24TT switch and four PC-PT devices.
+2. Copper Straight-Through connections:
+   PC0 Fa0 -> Switch0 Fa0/1; PC1 Fa0 -> Fa0/2;
+   PC2 Fa0 -> Fa0/3; PC3 Fa0 -> Fa0/4.
+3. PC > Desktop > IP Configuration > Static:
+   PC0: 192.168.1.2; PC1: 192.168.1.3;
+   PC2: 192.168.1.4; PC3: 192.168.1.5.
+   All masks: 255.255.255.0. Gateway and DNS blank.
+4. Default switch configuration is sufficient. Allow ports to turn green.
+5. PC0 Command Prompt: ping 192.168.1.4
+   Expected: successful. Repeat if first attempt times out due to ARP.
+6. Simulation: select ARP and ICMP. Send a Simple PDU PC0 -> PC2.
+   After MAC learning, known unicast traffic goes to the destination port;
+   broadcast and unknown unicast traffic can be flooded.
+   Optional switch CLI verification: enable, then show mac address-table.
+7. Save as switch_network_exp2.pkt.
+
+2A.3 - WIRELESS ACCESS POINT (access_point_exp2.pkt)
+1. New project. Add one AccessPoint-PT (Wireless Devices) and four Laptop-PT.
+2. If laptop has no Wireless0 interface: open laptop > Physical, turn power OFF,
+   remove wired network module, insert WPC300N wireless module, turn power ON.
+   Repeat for each laptop. Module availability may vary by version.
+3. Access Point0 > Config > wireless interface (usually Port 1):
+   Port Status On; SSID CN_LAB; channel 6; authentication Disabled/Open
+   for this isolated lab demo. No physical cables to laptops.
+4. Laptop > Desktop > PC Wireless > Connect > Refresh > CN_LAB > Connect.
+   Alternatively Config > Wireless0 > enter SSID CN_LAB and matching security.
+   Repeat for all four laptops. Wireless association lines should appear.
+5. Laptop > Desktop > IP Configuration > Wireless0 (if interface selector
+   appears) > Static. Configure:
+   Laptop0: 192.168.1.2; Laptop1: 192.168.1.3;
+   Laptop2: 192.168.1.4; Laptop3: 192.168.1.5.
+   All masks: 255.255.255.0. Gateway and DNS blank.
+   AccessPoint-PT bridges wireless traffic; no DHCP server is required.
+6. Laptop0 > Desktop > Command Prompt: ping 192.168.1.3
+   Expected: successful. Also test ping 192.168.1.5.
+   Alternatively Add Simple PDU > Laptop0 > Laptop1.
+7. Save as access_point_exp2.pkt.
+
+2B.1 - ROUTER CONFIGURATION (router_config_exp2.pkt)
+1. New project. Add Router0 (1941, as in screenshot), two 2960-24TT switches,
+   four PC-PT devices. Arrange router above switches, two PCs per switch.
+2. Copper Straight-Through connections:
+   Router0 G0/0 -> Switch0 Fa0/1; Router0 G0/1 -> Switch1 Fa0/1.
+   PC0 Fa0 -> Switch0 Fa0/2; PC1 Fa0 -> Switch0 Fa0/3.
+   PC2 Fa0 -> Switch1 Fa0/2; PC3 Fa0 -> Switch1 Fa0/3.
+3. Router0 > Config > GigabitEthernet0/0:
+   Port Status On, IPv4 192.168.1.1, mask 255.255.255.0.
+   Config > GigabitEthernet0/1:
+   Port Status On, IPv4 192.168.2.1, mask 255.255.255.0.
+4. Each PC > Desktop > IP Configuration > Static:
+   PC     IP address       Mask             Gateway
+   PC0    192.168.1.2      255.255.255.0     192.168.1.1
+   PC1    192.168.1.3      255.255.255.0     192.168.1.1
+   PC2    192.168.2.2      255.255.255.0     192.168.2.1
+   PC3    192.168.2.3      255.255.255.0     192.168.2.1
+5. Wait for green links. No RIP, OSPF or static routes are needed because
+   both LANs are directly connected to the router.
+6. PC0 Command Prompt:
+   ping 192.168.1.3   (same LAN, expected success)
+   ping 192.168.2.2   (different LAN, expected success)
+   tracert 192.168.2.2 (gateway then destination expected)
+7. Simulation > ICMP > Add Simple PDU PC0 -> PC2 > Capture/Forward.
+   Observe PC0 -> Switch0 -> Router0 -> Switch1 -> PC2.
+8. Save as router_config_exp2.pkt.
+
+2B.2 - VLAN SWITCH PORT ASSIGNMENT (VLAN_exp2.pkt)
+1. New project. Add one 2960-24TT switch and four PC-PT devices.
+2. Copper Straight-Through: PC0 Fa0 -> switch Fa0/1, PC1 -> Fa0/2,
+   PC2 -> Fa0/3, PC3 -> Fa0/4.
+3. Switch0 > Config > VLAN Database. Add VLAN 10 named GROUP_A;
+   add VLAN 20 named GROUP_B.
+4. Switch0 > Config > INTERFACE > FastEthernet0/1:
+   Port Status On, mode Access, VLAN 10.
+   FastEthernet0/2: Access VLAN 10.
+   FastEthernet0/3: Access VLAN 20.
+   FastEthernet0/4: Access VLAN 20.
+   If GUI controls are unavailable, use the optional CLI below.
+5. PC > Desktop > IP Configuration > Static:
+   PC0: 192.168.1.2; PC1: 192.168.1.3;
+   PC2: 192.168.1.4; PC3: 192.168.1.5.
+   All masks 255.255.255.0, gateways blank. Using the same IP subnet here
+   deliberately isolates the effect of VLAN membership for the lab test.
+   In normal routed deployments, use a different IP subnet per VLAN.
+6. Test:
+   PC0: ping 192.168.1.3 (same VLAN, success)
+   PC2: ping 192.168.1.5 (same VLAN, success)
+   PC0: ping 192.168.1.4 (different VLAN, failure expected)
+   No router or inter-VLAN routing is configured.
+7. Verify via Config interface VLAN settings; optional switch CLI:
+   enable
+   show vlan brief
+   Expected: Fa0/1, Fa0/2 in VLAN 10; Fa0/3, Fa0/4 in VLAN 20.
+8. Save as VLAN_exp2.pkt.
+
+Optional CLI fallback for step 3-4 only:
+enable
+configure terminal
+vlan 10
+name GROUP_A
+exit
+vlan 20
+name GROUP_B
+exit
+interface range fa0/1 - 2
+switchport mode access
+switchport access vlan 10
+exit
+interface range fa0/3 - 4
+switchport mode access
+switchport access vlan 20
+end
+show vlan brief
+write memory
+
+Q2A - NETWORK COMMANDS (WINDOWS CMD / POWERSHELL)
+Run on your actual Windows computer, not the simulated Packet Tracer PC,
+for commands that Packet Tracer does not support. Use an authorized network.
+Replace example target IPs with a reachable IP from your own network.
+
+ipconfig /all             - local IP, MAC, gateway and DNS configuration
+ping 127.0.0.1            - local TCP/IP stack connectivity
+ping google.com           - reachability (ICMP can be blocked)
+pathping google.com       - route and packet-loss statistics
+arp -a                    - ARP cache (IP to MAC mappings)
+netstat -ano              - active connections, listening ports and PIDs
+nbtstat -n                - local NetBIOS names (may be empty if disabled)
+nslookup google.com       - DNS resolution
+route print               - routing table
+tracert google.com        - route hops
+nmap -sT 127.0.0.1        - TCP port scan of your own PC; install Nmap first
+
+Linux equivalents if asked: ip addr (or ifconfig if installed),
+traceroute google.com (if installed), ip route, ip neigh, ss -tuln.
+Internet-based commands need connectivity; Nmap and some Linux utilities
+require separate installation. Do not scan networks without permission.
+
+FINAL CHECK
+Hub, switch and wireless networks: same-LAN ping succeeds.
+Router: same-LAN and cross-LAN ping succeeds.
+VLAN: same-VLAN ping succeeds, cross-VLAN ping fails as expected.
+Save all five .pkt files. These are setup instructions, not tested .pkt files.

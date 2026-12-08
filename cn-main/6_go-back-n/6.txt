@@ -1,0 +1,19 @@
+Q6 - Go-Back-N ARQ
+
+Windows:
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+Terminal 1: .\server.exe
+Terminal 2: .\client.exe
+
+WSL/Linux:
+g++ server.cpp -o server
+g++ client.cpp -o client
+Terminal 1: ./server
+Terminal 2: ./client
+
+Input: 6 3
+Frame 1 is discarded once. Timeout retransmits outstanding frames.
+Stop server with Ctrl+C.
+Wireshark (Windows loopback): udp.port == 8080
+Loss is simulated at receiver; original datagram is visible.

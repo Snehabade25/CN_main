@@ -1,0 +1,87 @@
+Q10.1 - TCP HELLO EXCHANGE AND FILE TRANSFER
+
+1. Save the combined C++ code as tcp.cpp.
+
+2. Compile in the folder containing tcp.cpp.
+
+   Windows (PowerShell):
+   g++ tcp.cpp -o tcp.exe -lws2_32
+
+   Linux / WSL:
+   g++ tcp.cpp -o tcp
+
+3. Open two terminals in the same folder.
+
+   Start Wireshark capture before running the programs.
+   Windows: Adapter for loopback traffic capture
+   Linux: lo (loopback), if available to the capture tool
+   Display filter: tcp.port == 8080
+
+A. HELLO EXCHANGE
+
+Terminal 1 (Server):
+.\tcp.exe
+1
+1
+
+Terminal 2 (Client):
+.\tcp.exe
+2
+1
+127.0.0.1
+
+Expected: Both terminals receive each other's Hello message.
+
+B. FILE TRANSFER
+
+Create a sample file (PowerShell):
+echo "Hello Computer Networks" > sample.txt
+
+Terminal 1 (Receiver):
+.\tcp.exe
+1
+2
+
+Terminal 2 (Sender):
+.\tcp.exe
+2
+2
+127.0.0.1
+
+After connection, enter filenames:
+Terminal 1: received.txt
+Terminal 2: sample.txt
+
+Verify in PowerShell:
+Get-Content received.txt
+Get-FileHash sample.txt, received.txt
+
+Expected: File received successfully; both file hashes match.
+
+For Linux / WSL, replace .\tcp.exe with ./tcp.
+Create sample: echo "Hello Computer Networks" > sample.txt
+Verify: cat received.txt
+Compare: sha256sum sample.txt received.txt
+
+WIRESHARK ANALYSIS
+
+Filter: tcp.port == 8080
+Observe SYN, SYN-ACK, ACK, data, acknowledgements and FIN.
+Right-click a data packet -> Follow -> TCP Stream.
+Repeat for both Hello and File Transfer connections.
+
+ACTUAL WIRED / WIRELESS NETWORK
+
+Connect both laptops to the same accessible network.
+Use the server's LAN IPv4 address instead of 127.0.0.1.
+Find server IP using ipconfig (Windows) or ip addr (Linux).
+Allow inbound TCP port 8080 on the server if necessary.
+Capture on the active Ethernet or Wi-Fi interface.
+
+NOTES
+
+Start server first. Select the same operation on both peers.
+Use different source and destination filenames on the same PC.
+Run each demonstration in a new pair of program executions.
+If bind fails, close the old server and retry after the port is free.
+Loopback tests do not traverse physical Ethernet or Wi-Fi.

@@ -1,0 +1,20 @@
+Q18 - TCP Multithreaded Chat
+
+WINDOWS (PowerShell)
+g++ chat.cpp -o chat.exe -lws2_32 -pthread
+Run in both terminals: .\chat.exe
+
+WSL / LINUX
+wsl (from PowerShell, if needed)
+g++ chat_linux.cpp -o chat_linux -pthread
+Run in both WSL terminals: ./chat_linux
+
+Terminal 1: Select 1 (Server) first.
+Terminal 2: Select 2 (Client).
+Type messages in either terminal. Type /quit to exit.
+
+WIRESHARK
+Windows: Adapter for loopback traffic capture.
+Display filter: tcp.port == 8080
+Start capture before connecting to see TCP handshake.
+WSL: Capture on Linux lo interface (e.g. sudo tcpdump -i lo -w q18.pcap 'tcp port 8080'), then open file in Wireshark.

@@ -1,0 +1,123 @@
+Q9 - DYNAMIC ROUTING USING RIPv2
+================================
+
+1. ADD DEVICES
+3 routers (2911), 3 switches (2960-24TT), 3 PCs (PC-PT).
+Arrange routers in a line, with one switch and PC below each router.
+
+2. CONNECT DEVICES
+Copper Cross-Over:
+Router0 G0/1 -> Router1 G0/0
+Router1 G0/2 -> Router2 G0/0
+
+Copper Straight-Through:
+Router0 G0/0 -> Switch0 Fa0/2
+Router1 G0/1 -> Switch1 Fa0/1
+Router2 G0/1 -> Switch2 Fa0/1
+Switch0 Fa0/1 -> PC0 Fa0
+Switch1 Fa0/2 -> PC1 Fa0
+Switch2 Fa0/2 -> PC2 Fa0
+
+Check Router1-Router2 port labels before configuring; Router2 G0/0
+was assumed from the earlier setup. Switch access port numbers may vary.
+No switch configuration is required.
+
+3. PC IP CONFIGURATION
+Click each PC -> Desktop -> IP Configuration -> Static.
+PC0: IP 192.168.1.2, Gateway 192.168.1.1
+PC1: IP 192.168.2.2, Gateway 192.168.2.1
+PC2: IP 192.168.3.2, Gateway 192.168.3.1
+Subnet mask for all: 255.255.255.0
+
+4. ROUTER CLI CONFIGURATION
+Open CLI on each router. If initial configuration dialog appears, enter no.
+
+Router0:
+enable
+configure terminal
+interface g0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+interface g0/1
+ip address 10.0.0.1 255.255.255.0
+no shutdown
+exit
+router rip
+version 2
+no auto-summary
+network 192.168.1.0
+network 10.0.0.0
+end
+
+Router1:
+enable
+configure terminal
+interface g0/0
+ip address 10.0.0.2 255.255.255.0
+no shutdown
+exit
+interface g0/1
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+interface g0/2
+ip address 20.0.0.1 255.255.255.0
+no shutdown
+exit
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+network 20.0.0.0
+network 192.168.2.0
+end
+
+Router2:
+enable
+configure terminal
+interface g0/0
+ip address 20.0.0.2 255.255.255.0
+no shutdown
+exit
+interface g0/1
+ip address 192.168.3.1 255.255.255.0
+no shutdown
+exit
+router rip
+version 2
+no auto-summary
+network 20.0.0.0
+network 192.168.3.0
+end
+
+5. TEST CONNECTIVITY
+After links turn green and RIP converges, open PC0 -> Desktop -> Command Prompt:
+ping 192.168.2.2
+ping 192.168.3.2
+tracert 192.168.3.2
+Expected: successful pings and path through Router0, Router1 and Router2.
+Repeat ping if initial ARP resolution causes a timeout.
+
+6. VERIFY RIP
+Router0 CLI:
+show ip interface brief
+show ip route
+show ip protocols
+
+Expected RIP routes:
+R 192.168.2.0/24 [120/1] via 10.0.0.2
+R 192.168.3.0/24 [120/2] via 10.0.0.2
+R = RIP, 120 = administrative distance, 1/2 = hop count.
+show ip protocols should show RIP, version 2, periodic updates.
+
+7. SHOW RIP PACKETS
+Select Simulation (bottom right).
+Edit Filters -> deselect all -> select RIP only.
+Click Auto Capture / Play to observe periodic routing updates.
+Click a RIP packet -> PDU Details.
+Observe UDP port 520, multicast 224.0.0.9 and route metrics.
+RIPv2 sends periodic updates every 30 seconds by default.
+
+Save: run write memory on each router in privileged EXEC mode.
+Return to Realtime mode and save project as 9_RIP.pkt.

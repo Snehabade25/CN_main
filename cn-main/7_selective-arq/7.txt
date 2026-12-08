@@ -1,0 +1,10 @@
+Q7 - Selective Repeat ARQ
+Windows: g++ server.cpp -o server.exe -lws2_32
+         g++ client.cpp -o client.exe -lws2_32
+Run .\server.exe first (input: 3 1), then .\client.exe (input: 6 3).
+Linux: g++ server.cpp -o server; g++ client.cpp -o client
+Run ./server then ./client with same inputs.
+Wireshark: Windows loopback adapter; udp.port == 8080
+Use same window size on both sides. Frame 1 is dropped once at receiver.
+Out-of-order frames are buffered and ACKed individually. Only timed-out frames are resent.
+Ctrl+C stops server; restart for each run.

@@ -1,0 +1,17 @@
+Q4 - CRC (TCP)
+Windows:
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+Terminal 1: .\server.exe
+Terminal 2: .\client.exe
+
+Linux/WSL:
+g++ server.cpp -o server
+g++ client.cpp -o client
+Terminal 1: ./server
+Terminal 2: ./client
+
+Input: 1011001, generator 1101, error position 3 (0 = no error).
+Wireshark (Windows): Loopback adapter; tcp.port == 8080
+Data only: tcp.port == 8080 and tcp.len > 0
+CRC detects errors; NACK requests retransmission.
